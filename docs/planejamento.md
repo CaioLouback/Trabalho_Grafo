@@ -28,6 +28,7 @@ Ao concluir uma subetapa, o responsável registra abaixo a entrega e onde encont
 | 0B | Gabriel | Conferência técnica executada pelo Codex a pedido de Gabriel. As adjacências conferem e as expansões por A, B e D produzem 5 arestas e 3 folhas. | [Instância de desempate](../tests/instancias/desempate.graph) |
 | 1A | Gabriel | Grafo aprovado na revisão de Gabriel e validado em memória com o exemplo da 0B. `make` e `make test` passaram no Ubuntu via WSL após os ajustes de legibilidade. | [Interface do grafo](../src/grafo/grafo.hpp) |
 | 1B | Gabriel | Leitor METIS implementado e conferido com a instância da 0B. A CLI exibiu 6 vértices e 7 arestas, e o teste verificou as seis adjacências. | [Instruções de execução](../INSTRUCOES.txt) |
+| 1C | Gabriel | Validação estrutural implementada. `make test` passou no Ubuntu via WSL com dois arquivos válidos e cinco inválidos. Aguardando revisão de Gabriel. | [Casos de teste](../tests/instancias/) |
 
 ## Exemplo manual da Fase 0
 

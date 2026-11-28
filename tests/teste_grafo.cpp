@@ -24,6 +24,17 @@ void conferirRejeicao(Grafo& grafo, Aresta aresta) {
     conferir(false, "O grafo aceitou uma aresta invalida");
 }
 
+void conferirInstanciaInvalida(const string& caminho, const string& motivoEsperado) {
+    try {
+        lerGrafoMetis(caminho);
+    } catch (const runtime_error& erro) {
+        const string mensagem = erro.what();
+        conferir(mensagem.find(motivoEsperado) != string::npos, erro.what());
+        return;
+    }
+    conferir(false, caminho.c_str());
+}
+
 int main() {
     Grafo grafo(6);
     conferir(grafo.grauDoVertice(0) == 0, "Grafo inicial com vizinhos inesperados");
@@ -60,4 +71,14 @@ int main() {
     conferir(grafoMaior.vertice(25).rotulo == "Z", "Rotulo de indice 25 incorreto");
     conferir(grafoMaior.vertice(26).rotulo == "AA", "Rotulo de indice 26 incorreto");
     conferir(grafoMaior.vertice(702).rotulo == "AAA", "Rotulo de indice 702 incorreto");
+
+    const Grafo verticeUnico = lerGrafoMetis("tests/instancias/vertice_unico.graph");
+    conferir(verticeUnico.quantidadeDeVertices() == 1, "Instancia unitaria sem um vertice");
+    conferir(verticeUnico.quantidadeDeArestas() == 0, "Instancia unitaria com aresta");
+
+    conferirInstanciaInvalida("tests/instancias/sem_reciprocidade.graph", "Aresta sem reciprocidade");
+    conferirInstanciaInvalida("tests/instancias/vizinho_repetido.graph", "repetido na lista do vertice 2");
+    conferirInstanciaInvalida("tests/instancias/linha_excedente.graph", "Linha excedente");
+    conferirInstanciaInvalida("tests/instancias/contagem_divergente.graph", "Quantidade de arestas diferente");
+    conferirInstanciaInvalida("tests/instancias/desconexo.graph", "Grafo desconexo");
 }
