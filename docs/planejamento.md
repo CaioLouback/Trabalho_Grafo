@@ -1,6 +1,10 @@
 # Planejamento do Trabalho 2
 
-O projeto resolve o problema da árvore geradora com máximo de folhas em C++. A mesma construção por expansão de vizinhos novos será usada nas versões gulosa, gulosa randomizada e gulosa randomizada reativa.
+## Tema do trabalho
+
+O trabalho parte de um **grafo simples, não direcionado, conexo e sem pesos**. O objetivo é escolher arestas desse grafo que conectem todos os vértices sem formar ciclos e deixem o maior número possível de folhas. Uma folha é um vértice que tem exatamente uma aresta incidente na árvore resultante.
+
+A **árvore geradora com máximo de folhas** foi a primeira preferência do grupo. Seguimos com o tema após a professora dar liberdade para o grupo manter sua escolha. O problema permite comparar como regras diferentes de expansão afetam a quantidade de folhas obtida. Em C++, vamos usar a mesma construção por expansão de vizinhos novos nas versões gulosa, gulosa randomizada e gulosa randomizada reativa.
 
 ## Andamento
 
