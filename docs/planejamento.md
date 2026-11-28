@@ -4,11 +4,11 @@ O projeto resolve o problema da árvore geradora com máximo de folhas em C++. A
 
 ## Andamento
 
-O tema, a estratégia de implementação e a divisão de tarefas já foram definidos. A 0A está definida para a implementação inicial, e Gabriel está encarregado da conferência da 0B.
+O tema, a estratégia de implementação e a divisão de tarefas já foram definidos. A Fase 0 está concluída e a próxima entrega é a Fase 1, com o grafo e o leitor de instâncias.
 
 | Fase | Responsável | Entregas | Como conferir antes de avançar | Estado |
 |---|---|---|---|---|
-| 0. Contratos iniciais | Gabriel | **0A** Definir numeração, formato das arestas e ferramentas de compilação. **0B** Preparar uma instância mínima com o resultado esperado da leitura. | Gabriel reproduz a solução manual e confere as adjacências, as arestas e a contagem de folhas. | Em revisão |
+| 0. Contratos iniciais | Gabriel | **0A** Definir numeração, formato das arestas e ferramentas de compilação. **0B** Preparar uma instância mínima com o resultado esperado da leitura. | As adjacências e a solução manual foram reproduzidas a partir do arquivo de exemplo. | Concluída |
 | 1. Grafo e leitura | Gabriel | **1A** Implementar o grafo e a consulta de vizinhos. **1B** Ler instâncias. **1C** Validar entradas. | Caio confere que o leitor produz as adjacências esperadas e rejeita uma entrada inválida antes de iniciar a Fase 2. | Planejada |
 | 2. Contagem, saída e exemplos | Caio | **2A** Contar folhas pelas arestas da solução. **2B** Formatar a lista de arestas e o total de folhas. **2C** Preparar exemplos pequenos com os resultados esperados. | Gabriel confere a contagem e a saída dos exemplos antes de integrar o formatador. | Planejada |
 | 3. Guloso e linha de comando | Gabriel | **3A** Manter a árvore parcial e a contagem de vizinhos disponíveis. **3B** Escolher a expansão e definir o desempate. **3C** Integrar à linha de comando e ao formatador. | Gianluca reproduz o passo a passo de uma instância à mão e identifica onde trocar a regra de escolha. | Planejada |
@@ -25,7 +25,7 @@ Ao concluir uma subetapa, o responsável registra abaixo a entrega e onde encont
 | Subetapa | Responsável | Entrega, validação ou pendência | Referência |
 |---|---|---|---|
 | 0A | Gabriel | Contrato inicial definido. Entrada METIS `.graph` sem pesos, saída por rótulos e build em C++17. | [Instruções de compilação](../INSTRUCOES.txt) |
-| 0B | Gabriel | Exemplo e solução preparados. Aguardando a conferência de Gabriel. | [Instância de desempate](../tests/instancias/desempate.graph) |
+| 0B | Gabriel | Conferência técnica executada pelo Codex a pedido de Gabriel. As adjacências conferem e as expansões por A, B e D produzem 5 arestas e 3 folhas. | [Instância de desempate](../tests/instancias/desempate.graph) |
 
 ## Exemplo manual da Fase 0
 
