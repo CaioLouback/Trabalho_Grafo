@@ -1,0 +1,16 @@
+Árvore geradora com máximo de folhas
+
+Use um terminal Linux ou WSL com g++ (suporte a C++17) e GNU Make instalados.
+Execute os comandos abaixo na raiz do repositório.
+
+Compilar:
+  make
+
+Executar o programa inicial:
+  ./build/maximo_folhas
+
+O programa atual imprime o nome do projeto. Os comandos e parâmetros de cada
+algoritmo serão incluídos aqui quando estiverem disponíveis na CLI.
+
+Remover o executável gerado:
+  make clean
