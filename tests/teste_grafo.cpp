@@ -1,4 +1,5 @@
 #include "grafo/grafo.hpp"
+#include "grafo/leitor_metis.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -45,6 +46,13 @@ int main() {
     for (size_t indice = 0; indice < adjacenciasEsperadas.size(); ++indice) {
         conferir(grafo.vizinhosDoVertice(indice) == adjacenciasEsperadas[indice], "Adjacencias incorretas");
         conferir(grafo.grauDoVertice(indice) == adjacenciasEsperadas[indice].size(), "Grau incorreto");
+    }
+
+    const Grafo grafoLido = lerGrafoMetis("tests/instancias/desempate.graph");
+    conferir(grafoLido.quantidadeDeVertices() == 6, "Leitor retornou total de vertices incorreto");
+    conferir(grafoLido.quantidadeDeArestas() == 7, "Leitor retornou total de arestas incorreto");
+    for (size_t indice = 0; indice < adjacenciasEsperadas.size(); ++indice) {
+        conferir(grafoLido.vizinhosDoVertice(indice) == adjacenciasEsperadas[indice], "Adjacencias lidas incorretas");
     }
 
     const Grafo grafoMaior(703);

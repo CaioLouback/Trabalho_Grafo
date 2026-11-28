@@ -9,8 +9,14 @@ Compilar:
 Executar o programa inicial:
   ./build/maximo_folhas
 
-O programa atual imprime o nome do projeto. Os comandos e parâmetros de cada
-algoritmo serão incluídos aqui quando estiverem disponíveis na CLI.
+Ler uma instância METIS sem pesos e exibir o total de vértices e arestas:
+  ./build/maximo_folhas tests/instancias/desempate.graph
+
+Rodar os testes do grafo e do leitor:
+  make test
+
+Os comandos e parâmetros de cada algoritmo serão incluídos aqui quando
+estiverem disponíveis na CLI.
 
 Remover o executável gerado:
   make clean
