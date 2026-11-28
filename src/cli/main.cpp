@@ -1,6 +1,8 @@
 #include <iostream>
 
+using namespace std;
+
 int main() {
-    std::cout << "Arvore geradora com maximo de folhas\n";
+    cout << "Arvore geradora com maximo de folhas\n";
     return 0;
 }
