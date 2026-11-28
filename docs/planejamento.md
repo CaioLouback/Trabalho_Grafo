@@ -4,12 +4,12 @@ O projeto resolve o problema da árvore geradora com máximo de folhas em C++. A
 
 ## Andamento
 
-O tema, a estratégia de implementação e a divisão de tarefas já foram definidos. A primeira entrega é a fase 0. As sete fases abaixo estão planejadas.
+O tema, a estratégia de implementação e a divisão de tarefas já foram definidos. A 0A está definida para a implementação inicial, e Gabriel está encarregado da conferência da 0B.
 
 | Fase | Responsável | Entregas | Como conferir antes de avançar | Estado |
 |---|---|---|---|---|
-| 0. Contratos iniciais | Gabriel | **0A** Definir numeração, formato das arestas e ferramentas de compilação. **0B** Preparar uma instância mínima com o resultado esperado da leitura. | Caio e Gianluca conseguem montar uma solução manual no formato combinado. | Planejada |
-| 1. Grafo e leitura | Gabriel | **1A** Implementar o grafo e a consulta de vizinhos. **1B** Ler instâncias. **1C** Validar entradas. | A instância mínima produz as adjacências esperadas e uma entrada inválida é rejeitada. | Planejada |
+| 0. Contratos iniciais | Gabriel | **0A** Definir numeração, formato das arestas e ferramentas de compilação. **0B** Preparar uma instância mínima com o resultado esperado da leitura. | Gabriel reproduz a solução manual e confere as adjacências, as arestas e a contagem de folhas. | Em revisão |
+| 1. Grafo e leitura | Gabriel | **1A** Implementar o grafo e a consulta de vizinhos. **1B** Ler instâncias. **1C** Validar entradas. | Caio confere que o leitor produz as adjacências esperadas e rejeita uma entrada inválida antes de iniciar a Fase 2. | Planejada |
 | 2. Contagem, saída e exemplos | Caio | **2A** Contar folhas pelas arestas da solução. **2B** Formatar a lista de arestas e o total de folhas. **2C** Preparar exemplos pequenos com os resultados esperados. | Gabriel confere a contagem e a saída dos exemplos antes de integrar o formatador. | Planejada |
 | 3. Guloso e linha de comando | Gabriel | **3A** Manter a árvore parcial e a contagem de vizinhos disponíveis. **3B** Escolher a expansão e definir o desempate. **3C** Integrar à linha de comando e ao formatador. | Gianluca reproduz o passo a passo de uma instância à mão e identifica onde trocar a regra de escolha. | Planejada |
 | 4. Randomização e verificador | Gianluca | **4A** Implementar a seleção com alfa fixo e semente. **4B** Implementar a seleção reativa por blocos. **4C** Verificar a estrutura da árvore e recalcular o objetivo com a função de Caio. **4D** Integrar os parâmetros à linha de comando e completar as instruções para Linux. | Gabriel roda as três versões, reproduz uma execução pela semente e confere casos válidos e inválidos. | Planejada |
@@ -18,8 +18,53 @@ O tema, a estratégia de implementação e a divisão de tarefas já foram defin
 
 ## Como atualizar o progresso
 
-Ao concluir uma subetapa, o responsável registra abaixo a entrega e onde encontrá-la, de preferência com o caminho do arquivo ou o hash do commit. Atualize o estado da fase na tabela para **em andamento**, **em revisão** ou **concluída**. Quem recebe a próxima fase confere o critério de passagem e registra a validação ou o ajuste que falta.
+O responsável pela fase executa e valida todas as suas subetapas. Ao iniciar a fase seguinte, o responsável por ela confere a entrega anterior. Quando as duas fases têm o mesmo responsável, ele próprio faz a conferência de passagem. Gabriel confere a Fase 0 e inicia a Fase 1. Caio confere a entrega da Fase 1 ao assumir a Fase 2. Gabriel confere a entrega da Fase 2 ao assumir a Fase 3.
+
+Ao concluir uma subetapa, o responsável registra abaixo a entrega e onde encontrá-la, de preferência com o caminho do arquivo ou o hash do commit. Atualize o estado da fase na tabela para **em andamento**, **em revisão** ou **concluída** e registre a validação ou o ajuste que falta.
 
 | Subetapa | Responsável | Entrega, validação ou pendência | Referência |
 |---|---|---|---|
 | 0A | Gabriel | Contrato inicial definido. Entrada METIS `.graph` sem pesos, saída por rótulos e build em C++17. | [Instruções de compilação](../INSTRUCOES.txt) |
+| 0B | Gabriel | Exemplo e solução preparados. Aguardando a conferência de Gabriel. | [Instância de desempate](../tests/instancias/desempate.graph) |
+
+## Exemplo manual da Fase 0
+
+A primeira linha declara 6 vértices e 7 arestas. As linhas seguintes dão os vizinhos de cada vértice, na ordem de `1` a `6`, que correspondem a `A` até `F`. Cada aresta aparece nas listas dos dois extremos.
+
+| Vértice | Vizinhos esperados |
+|---|---|
+| A | B, C, D |
+| B | A, E |
+| C | A, E |
+| D | A, F |
+| E | B, C, F |
+| F | D, E |
+
+### Como o guloso determinístico escolhe
+
+O vértice inicial é o de maior grau no grafo. A partir dele, a cada rodada o algoritmo escolhe, entre os vértices que já estão na árvore, aquele com mais vizinhos ainda fora dela. A expansão liga o vértice escolhido a todos esses vizinhos. Nos dois critérios, um empate é resolvido pelo menor rótulo em ordem lexicográfica.
+
+1. **Escolha inicial.** `A` e `E` empatam com grau 3. Escolhemos `A` e ligamos a ele `B`, `C` e `D`. A árvore agora contém quatro vértices.
+2. **Primeira expansão após a inicial.** `B` e `C` podem incluir `E`, enquanto `D` pode incluir `F`. Cada candidato tem um vizinho novo. `B` vence o empate e adiciona a aresta `B–E`.
+3. **Última expansão.** Recalculamos os candidatos. `C` ficou sem vizinhos novos porque `E` já entrou na árvore. `D` e `E` ainda podem incluir `F`. `D` vence o empate e adiciona `D–F`. O algoritmo termina porque todos os vértices estão na árvore.
+
+Cada aresta nova liga a árvore a um vértice que ainda está fora dela, preservando a conectividade e evitando ciclos. Todo vértice recém-incluído entra como folha e pode se tornar interno se for expandido depois. Ao final, contamos os vértices de grau 1 na árvore. A escolha gulosa pode atingir o ótimo, como neste exemplo, mas pode produzir menos folhas que outra sequência de expansões em outros grafos.
+
+```text
+Folhas: 3
+Arestas:
+A B
+A C
+A D
+B E
+D F
+Vertices:
+A 1
+B 2
+C 3
+D 4
+E 5
+F 6
+```
+
+As folhas são `C`, `E` e `F`. Quatro folhas exigiriam dois vértices internos adjacentes de grau 3, pois o grau máximo do grafo é 3. Os únicos candidatos são `A` e `E`, que não são adjacentes. Logo, três folhas é o ótimo deste exemplo.
