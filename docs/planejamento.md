@@ -22,4 +22,4 @@ Ao concluir uma subetapa, o responsável registra abaixo a entrega e onde encont
 
 | Subetapa | Responsável | Entrega, validação ou pendência | Referência |
 |---|---|---|---|
-| 0A | Gabriel | Próxima entrega prevista | A definir |
+| 0A | Gabriel | Contrato inicial definido. Entrada METIS `.graph` sem pesos, saída por rótulos e build em C++17. | [Instruções de compilação](../INSTRUCOES.txt) |
