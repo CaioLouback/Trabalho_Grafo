@@ -74,5 +74,5 @@ int main() {
     conferir(saidaMaior.find("Folhas: 2\nArestas:\nA AA\nVertices:\n") == 0, "Cabecalho da saida com rotulo AA incorreto");
     conferir(saidaMaior.size() >= 6 && saidaMaior.compare(saidaMaior.size() - 6, 6, "AA 27\n") == 0, "Ultima linha da saida incorreta");
 
-    cout << "teste_solucao: ok\n";
+    cout << "teste_contagem: ok\n";
 }
