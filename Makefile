@@ -6,6 +6,9 @@ FONTES_GRAFO := src/grafo/grafo.cpp src/grafo/leitor_metis.cpp
 CABECALHOS_GRAFO := src/grafo/grafo.hpp src/grafo/leitor_metis.hpp
 FONTES := src/cli/main.cpp $(FONTES_GRAFO)
 TESTE_GRAFO := build/teste_grafo
+FONTES_CONTAGEM := src/contagem/contagem.cpp
+CABECALHOS_CONTAGEM := src/contagem/contagem.hpp
+TESTE_CONTAGEM := build/teste_contagem
 
 .PHONY: all test clean
 
@@ -15,12 +18,17 @@ $(EXECUTAVEL): $(FONTES) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) $(FONTES) $(LDLIBS) -o $@
 
-test: $(TESTE_GRAFO)
+test: $(TESTE_GRAFO) $(TESTE_CONTAGEM)
 	./$(TESTE_GRAFO)
+	./$(TESTE_CONTAGEM)
 
 $(TESTE_GRAFO): tests/teste_grafo.cpp $(FONTES_GRAFO) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_grafo.cpp $(FONTES_GRAFO) $(LDLIBS) -o $@
 
+$(TESTE_CONTAGEM): tests/teste_contagem.cpp $(FONTES_GRAFO) $(FONTES_CONTAGEM) $(CABECALHOS_GRAFO) $(CABECALHOS_CONTAGEM) Makefile
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_contagem.cpp $(FONTES_GRAFO) $(FONTES_CONTAGEM) $(LDLIBS) -o $@
+
 clean:
-	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO)
+	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO) $(TESTE_CONTAGEM)
