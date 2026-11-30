@@ -12,6 +12,9 @@ TESTE_CONTAGEM := build/teste_contagem
 FONTES_ARVORE_PARCIAL := src/algoritmos/arvore_parcial.cpp
 CABECALHOS_ARVORE_PARCIAL := src/algoritmos/arvore_parcial.hpp
 TESTE_ARVORE_PARCIAL := build/teste_arvore_parcial
+FONTES_GULOSO := src/algoritmos/guloso.cpp $(FONTES_ARVORE_PARCIAL)
+CABECALHOS_GULOSO := src/algoritmos/guloso.hpp $(CABECALHOS_ARVORE_PARCIAL)
+TESTE_GULOSO := build/teste_guloso
 
 .PHONY: all test clean
 
@@ -21,10 +24,11 @@ $(EXECUTAVEL): $(FONTES) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) $(FONTES) $(LDLIBS) -o $@
 
-test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL)
+test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO)
 	./$(TESTE_GRAFO)
 	./$(TESTE_CONTAGEM)
 	./$(TESTE_ARVORE_PARCIAL)
+	./$(TESTE_GULOSO)
 
 $(TESTE_GRAFO): tests/teste_grafo.cpp $(FONTES_GRAFO) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build
@@ -38,5 +42,9 @@ $(TESTE_ARVORE_PARCIAL): tests/teste_arvore_parcial.cpp $(FONTES_GRAFO) $(FONTES
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_arvore_parcial.cpp $(FONTES_GRAFO) $(FONTES_ARVORE_PARCIAL) $(LDLIBS) -o $@
 
+$(TESTE_GULOSO): tests/teste_guloso.cpp $(FONTES_GRAFO) $(FONTES_CONTAGEM) $(FONTES_GULOSO) $(CABECALHOS_GRAFO) $(CABECALHOS_CONTAGEM) $(CABECALHOS_GULOSO) Makefile
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_guloso.cpp $(FONTES_GRAFO) $(FONTES_CONTAGEM) $(FONTES_GULOSO) $(LDLIBS) -o $@
+
 clean:
-	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL)
+	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO)

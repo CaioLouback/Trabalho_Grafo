@@ -12,7 +12,7 @@ Executar o programa inicial:
 Ler uma instância METIS sem pesos e exibir o total de vértices e arestas:
   ./build/maximo_folhas tests/instancias/desempate.graph
 
-Rodar os testes do grafo, do leitor, da contagem, da formatação e da árvore parcial:
+Rodar os testes do grafo, do leitor, da contagem, da formatação, da árvore parcial e do guloso:
   make test
 
 Os comandos e parâmetros de cada algoritmo serão incluídos aqui quando

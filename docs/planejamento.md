@@ -38,7 +38,8 @@ Ao concluir uma subetapa, o responsável registra abaixo a entrega e onde encont
 | 2B | Caio | `formatarSolucao` imprime o total de folhas, as arestas na ordem recebida e o mapa rótulo-número, no formato do exemplo manual. O teste compara a saída completa do `desempate` e cobre rótulos de duas letras. | [Contagem e saída](../src/contagem/contagem.cpp) |
 | 2C | Caio | Instâncias `caminho4`, `ciclo4`, `estrela5` e `k4`, com máximos de 2, 2, 4 e 3 folhas. O máximo do `desempate` é 3. Esses valores foram conferidos por força bruta. | [Exemplos](../tests/instancias/) e [teste](../tests/teste_contagem.cpp) |
 | Revisão e passagem da Fase 2 | Gabriel | A contagem rejeita laços e duplicatas, inclusive invertidas, e o formatador rejeita arestas ausentes do grafo. A suíte confere adjacências, pertencimento das arestas, casos inválidos e a saída completa do caminho e da estrela. | [Teste de contagem](../tests/teste_contagem.cpp) |
-| 3A | Gabriel | Árvore parcial implementada. O teste confere candidatos, contadores e arestas após as expansões por A, B e D. `make all test` passou no WSL. A próxima subetapa é a regra de seleção gulosa da 3B. | [Teste da árvore parcial](../tests/teste_arvore_parcial.cpp) |
+| 3A | Gabriel | Árvore parcial implementada. O teste confere candidatos, contadores e arestas após as expansões por A, B e D. `make all test` passou no WSL. | [Teste da árvore parcial](../tests/teste_arvore_parcial.cpp) |
+| 3B | Gabriel | Seleção gulosa implementada. O exemplo de desempate expande A, B e D e produz cinco arestas e três folhas. A suíte verifica a prioridade por vizinhos externos e o desempate lexicográfico. A próxima subetapa é a integração à CLI e ao formatador. | [Teste do guloso](../tests/teste_guloso.cpp) |
 
 ## Exemplo manual da Fase 0
 
