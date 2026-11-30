@@ -8,14 +8,14 @@ A **árvore geradora com máximo de folhas** foi a primeira preferência do grup
 
 ## Andamento
 
-O tema, a estratégia de implementação e a divisão de tarefas já foram definidos. A Fase 0 está concluída, a Fase 1 aguarda o fechamento da revisão e a Fase 2 está em revisão.
+As Fases 0 e 1 estão concluídas. Gabriel conduziu a revisão da entrega do Caio na Fase 2 e deu sequência ao planejamento da Fase 3.
 
 | Fase | Responsável | Entregas | Como conferir antes de avançar | Estado     |
 |---|---|---|---|------------|
 | 0. Contratos iniciais | Gabriel | **0A** Definir numeração, formato das arestas e ferramentas de compilação. **0B** Preparar uma instância mínima com o resultado esperado da leitura. | As adjacências e a solução manual foram reproduzidas a partir do arquivo de exemplo. | Concluída  |
-| 1. Grafo e leitura | Gabriel | **1A** Implementar o grafo e a consulta de vizinhos. **1B** Ler instâncias. **1C** Validar entradas. | Caio confere que o leitor produz as adjacências esperadas e rejeita uma entrada inválida antes de iniciar a Fase 2. | Concluída  |
-| 2. Contagem, saída e exemplos | Caio | **2A** Contar folhas pelas arestas da solução. **2B** Formatar a lista de arestas e o total de folhas. **2C** Preparar exemplos pequenos com os resultados esperados. | Gabriel confere a contagem e a saída dos exemplos antes de integrar o formatador. | Em revisão |
-| 3. Guloso e linha de comando | Gabriel | **3A** Manter a árvore parcial e a contagem de vizinhos disponíveis. **3B** Escolher a expansão e definir o desempate. **3C** Integrar à linha de comando e ao formatador. | Gianluca reproduz o passo a passo de uma instância à mão e identifica onde trocar a regra de escolha. | Planejada  |
+| 1. Grafo e leitura | Gabriel | **1A** Implementar o grafo e a consulta de vizinhos. **1B** Ler instâncias. **1C** Validar entradas. | Caio confere que o leitor produz as adjacências esperadas e rejeita uma entrada inválida antes de iniciar a Fase 2. | Concluída |
+| 2. Contagem, saída e exemplos | Caio | **2A** Contar folhas pelas arestas da solução. **2B** Formatar a lista de arestas e o total de folhas. **2C** Preparar exemplos pequenos com os resultados esperados. | Gabriel confere a contagem e a saída dos exemplos antes de integrar o formatador. | Revisada por Gabriel |
+| 3. Guloso e linha de comando | Gabriel | **3A** Manter a árvore parcial e a contagem de vizinhos disponíveis. **3B** Escolher a expansão e definir o desempate. **3C** Integrar à linha de comando e ao formatador. | Gianluca reproduz o passo a passo de uma instância à mão e identifica onde trocar a regra de escolha. | Liberada para início |
 | 4. Randomização e verificador | Gianluca | **4A** Implementar a seleção com alfa fixo e semente. **4B** Implementar a seleção reativa por blocos. **4C** Verificar a estrutura da árvore e recalcular o objetivo com a função de Caio. **4D** Integrar os parâmetros à linha de comando e completar as instruções para Linux. | Gabriel roda as três versões, reproduz uma execução pela semente e confere casos válidos e inválidos. | Planejada  |
 | 5. Experimentos e tabelas | Gianluca, com apoio de Gabriel | **5A** Registrar execuções em CSV. **5B** Rodar o piloto e definir alfas, instâncias e valores de referência. **5C** Consolidar os resultados finais validados. **5D** Gerar as linhas em LaTeX e conferi-las com o CSV. | Caio recebe os dados validados e as linhas LaTeX para montar as tabelas. | Planejada  |
 | 6. Relatório e revisão | Caio, com revisão de Gabriel e Gianluca | **6A** Descrever o método, o verificador e o exemplo manual. **6B** Inserir tabelas e analisar os resultados. **6C** Revisar a conclusão, o exemplo para a prova e os itens exigidos no enunciado. | Os três conferem a conclusão com os dados e conseguem executar o exemplo à mão. | Planejada  |
@@ -29,14 +29,15 @@ Ao concluir uma subetapa, o responsável registra abaixo a entrega e onde encont
 | Subetapa | Responsável | Entrega, validação ou pendência | Referência |
 |---|---|---|---|
 | 0A | Gabriel | Contrato inicial definido. Entrada METIS `.graph` sem pesos, saída por rótulos e build em C++17. | [Instruções de compilação](../INSTRUCOES.txt) |
-| 0B | Gabriel | Conferência técnica executada pelo Codex a pedido de Gabriel. As adjacências conferem e as expansões por A, B e D produzem 5 arestas e 3 folhas. | [Instância de desempate](../tests/instancias/desempate.graph) |
+| 0B | Gabriel | As adjacências conferem e as expansões por A, B e D produzem 5 arestas e 3 folhas. | [Instância de desempate](../tests/instancias/desempate.graph) |
 | 1A | Gabriel | Grafo aprovado na revisão de Gabriel e validado em memória com o exemplo da 0B. `make` e `make test` passaram no Ubuntu via WSL após os ajustes de legibilidade. | [Interface do grafo](../src/grafo/grafo.hpp) |
 | 1B | Gabriel | Leitor METIS implementado e conferido com a instância da 0B. A CLI exibiu 6 vértices e 7 arestas, e o teste verificou as seis adjacências. | [Instruções de execução](../INSTRUCOES.txt) |
-| 1C | Gabriel | Validação estrutural implementada. `make test` passou no Ubuntu via WSL com dois arquivos válidos e cinco inválidos. Aguardando revisão de Gabriel. | [Casos de teste](../tests/instancias/) |
+| 1C | Gabriel | Revisão concluída. `make test` passou no WSL. A CLI aceitou o desempate e o vértice único e retornou código 1, com o diagnóstico esperado, em cada um dos cinco casos inválidos. | [Casos de teste](../tests/instancias/) |
 | Conferência da Fase 1 | Caio | `teste_grafo` passou, com as adjacências do `desempate` e as cinco entradas inválidas. A CLI leu o `desempate` (6 vértices e 7 arestas) e as demais instâncias válidas e rejeitou as inválidas com a mensagem esperada. | [Casos de teste](../tests/instancias/) |
 | 2A | Caio | `contarFolhas` conta os vértices de grau 1 pelas arestas da solução e lança `out_of_range` para vértice fora do intervalo. Testada com exemplos pequenos, inclusive vértice único (0 folhas). | [Contagem e saída](../src/contagem/contagem.hpp) |
 | 2B | Caio | `formatarSolucao` imprime o total de folhas, as arestas na ordem recebida e o mapa rótulo-número, no formato do exemplo manual. O teste compara a saída completa do `desempate` e cobre rótulos de duas letras. | [Contagem e saída](../src/contagem/contagem.cpp) |
-| 2C | Caio | Instâncias `caminho4`, `ciclo4`, `estrela5` e `k4`, além do `desempate`, com o máximo de folhas anotado em comentário `%` (2, 2, 4 e 3 nas novas, 3 no `desempate`) e conferido por força bruta. `teste_contagem` lê cada instância e confere a contagem de uma árvore ótima escrita à mão. | [Exemplos](../tests/instancias/) e [teste](../tests/teste_contagem.cpp) |
+| 2C | Caio | Instâncias `caminho4`, `ciclo4`, `estrela5` e `k4`, com máximos de 2, 2, 4 e 3 folhas. O máximo do `desempate` é 3. Esses valores foram conferidos por força bruta. | [Exemplos](../tests/instancias/) e [teste](../tests/teste_contagem.cpp) |
+| Revisão e passagem da Fase 2 | Gabriel | A contagem rejeita laços e duplicatas, inclusive invertidas, e o formatador rejeita arestas ausentes do grafo. A suíte confere adjacências, pertencimento das arestas, casos inválidos e a saída completa do caminho e da estrela. O próximo passo é a 3A. | [Teste de contagem](../tests/teste_contagem.cpp) |
 
 ## Exemplo manual da Fase 0
 
