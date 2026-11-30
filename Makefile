@@ -9,6 +9,9 @@ TESTE_GRAFO := build/teste_grafo
 FONTES_CONTAGEM := src/contagem/contagem.cpp
 CABECALHOS_CONTAGEM := src/contagem/contagem.hpp
 TESTE_CONTAGEM := build/teste_contagem
+FONTES_ARVORE_PARCIAL := src/algoritmos/arvore_parcial.cpp
+CABECALHOS_ARVORE_PARCIAL := src/algoritmos/arvore_parcial.hpp
+TESTE_ARVORE_PARCIAL := build/teste_arvore_parcial
 
 .PHONY: all test clean
 
@@ -18,9 +21,10 @@ $(EXECUTAVEL): $(FONTES) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) $(FONTES) $(LDLIBS) -o $@
 
-test: $(TESTE_GRAFO) $(TESTE_CONTAGEM)
+test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL)
 	./$(TESTE_GRAFO)
 	./$(TESTE_CONTAGEM)
+	./$(TESTE_ARVORE_PARCIAL)
 
 $(TESTE_GRAFO): tests/teste_grafo.cpp $(FONTES_GRAFO) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build
@@ -30,5 +34,9 @@ $(TESTE_CONTAGEM): tests/teste_contagem.cpp $(FONTES_GRAFO) $(FONTES_CONTAGEM) $
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_contagem.cpp $(FONTES_GRAFO) $(FONTES_CONTAGEM) $(LDLIBS) -o $@
 
+$(TESTE_ARVORE_PARCIAL): tests/teste_arvore_parcial.cpp $(FONTES_GRAFO) $(FONTES_ARVORE_PARCIAL) $(CABECALHOS_GRAFO) $(CABECALHOS_ARVORE_PARCIAL) Makefile
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_arvore_parcial.cpp $(FONTES_GRAFO) $(FONTES_ARVORE_PARCIAL) $(LDLIBS) -o $@
+
 clean:
-	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO) $(TESTE_CONTAGEM)
+	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL)
