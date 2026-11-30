@@ -15,12 +15,25 @@ Ler uma instância METIS sem pesos e exibir o total de vértices e arestas:
 Construir e imprimir uma árvore com o guloso determinístico:
   ./build/maximo_folhas --guloso tests/instancias/desempate.graph
 
-A saída mostra o total de folhas, as arestas da árvore e o mapa de vértices.
+Construir e imprimir uma árvore com o guloso randomizado (semente automática por data/hora):
+  ./build/maximo_folhas --randomizado 0.3 30 tests/instancias/desempate.graph
+
+Construir e imprimir uma árvore com o guloso randomizado usando uma semente específica:
+  ./build/maximo_folhas --randomizado 0.3 30 42 tests/instancias/desempate.graph
+
+Construir e imprimir uma árvore com o guloso randomizado reativo (alfas separados por vírgula e semente automática por data/hora):
+  ./build/maximo_folhas --reativo 0.1,0.3,0.5 300 30 tests/instancias/desempate.graph
+
+Construir e imprimir uma árvore com o guloso randomizado reativo usando uma semente específica:
+  ./build/maximo_folhas --reativo 0.1,0.3,0.5 300 30 42 tests/instancias/desempate.graph
+
+Nos modos --randomizado e --reativo, a primeira linha da saída imprime a semente utilizada (Semente: <valor>), seguida do total de folhas, das arestas da árvore e do mapa de vértices.
+Todas as soluções geradas passam pelo verificador estrutural independente antes da impressão.
 Para caminhos com espaços, use aspas. Para nomes que começam com --, use ./ antes do nome.
 Erros de uso ou de leitura são exibidos na saída de erro e retornam código 1.
 
 Rodar os testes, incluindo a integração pela linha de comando:
   make test
 
-Remover o executável gerado:
+Remover os executáveis gerados:
   make clean
