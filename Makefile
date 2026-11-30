@@ -4,7 +4,6 @@ CXXFLAGS = -O2 -Wall -Wextra -Wpedantic
 EXECUTAVEL := build/maximo_folhas
 FONTES_GRAFO := src/grafo/grafo.cpp src/grafo/leitor_metis.cpp
 CABECALHOS_GRAFO := src/grafo/grafo.hpp src/grafo/leitor_metis.hpp
-FONTES := src/cli/main.cpp $(FONTES_GRAFO)
 TESTE_GRAFO := build/teste_grafo
 FONTES_CONTAGEM := src/contagem/contagem.cpp
 CABECALHOS_CONTAGEM := src/contagem/contagem.hpp
@@ -15,20 +14,23 @@ TESTE_ARVORE_PARCIAL := build/teste_arvore_parcial
 FONTES_GULOSO := src/algoritmos/guloso.cpp $(FONTES_ARVORE_PARCIAL)
 CABECALHOS_GULOSO := src/algoritmos/guloso.hpp $(CABECALHOS_ARVORE_PARCIAL)
 TESTE_GULOSO := build/teste_guloso
+FONTES := src/cli/main.cpp $(FONTES_GRAFO) $(FONTES_CONTAGEM) $(FONTES_GULOSO)
+CABECALHOS := $(CABECALHOS_GRAFO) $(CABECALHOS_CONTAGEM) $(CABECALHOS_GULOSO)
 
 .PHONY: all test clean
 
 all: $(EXECUTAVEL)
 
-$(EXECUTAVEL): $(FONTES) $(CABECALHOS_GRAFO) Makefile
+$(EXECUTAVEL): $(FONTES) $(CABECALHOS) Makefile
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) $(FONTES) $(LDLIBS) -o $@
 
-test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO)
+test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO) $(EXECUTAVEL)
 	./$(TESTE_GRAFO)
 	./$(TESTE_CONTAGEM)
 	./$(TESTE_ARVORE_PARCIAL)
 	./$(TESTE_GULOSO)
+	sh tests/teste_cli.sh ./$(EXECUTAVEL)
 
 $(TESTE_GRAFO): tests/teste_grafo.cpp $(FONTES_GRAFO) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build

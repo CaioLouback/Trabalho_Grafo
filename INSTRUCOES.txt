@@ -12,11 +12,15 @@ Executar o programa inicial:
 Ler uma instância METIS sem pesos e exibir o total de vértices e arestas:
   ./build/maximo_folhas tests/instancias/desempate.graph
 
-Rodar os testes do grafo, do leitor, da contagem, da formatação, da árvore parcial e do guloso:
-  make test
+Construir e imprimir uma árvore com o guloso determinístico:
+  ./build/maximo_folhas --guloso tests/instancias/desempate.graph
 
-Os comandos e parâmetros de cada algoritmo serão incluídos aqui quando
-estiverem disponíveis na CLI.
+A saída mostra o total de folhas, as arestas da árvore e o mapa de vértices.
+Para caminhos com espaços, use aspas. Para nomes que começam com --, use ./ antes do nome.
+Erros de uso ou de leitura são exibidos na saída de erro e retornam código 1.
+
+Rodar os testes, incluindo a integração pela linha de comando:
+  make test
 
 Remover o executável gerado:
   make clean
