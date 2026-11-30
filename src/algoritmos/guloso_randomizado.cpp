@@ -10,6 +10,11 @@
 using namespace std;
 
 namespace {
+struct Candidato {
+    size_t vertice;
+    size_t pontuacao;
+};
+
 void validarAlfa(double alfa) {
     if (!isfinite(alfa) || alfa < 0.0 || alfa > 1.0) {
         throw invalid_argument("O parametro alfa deve estar entre 0 e 1");
@@ -25,39 +30,40 @@ size_t tamanhoDaListaRestrita(size_t quantidadeDeCandidatos, double alfa) {
     return min(quantidadeDeCandidatos, limite);
 }
 
-template <typename Pontuacao>
-size_t sortearNaListaRestrita(const Grafo& grafo, vector<size_t>& candidatos,
-    double alfa, mt19937_64& gerador, Pontuacao pontuar) {
-    sort(candidatos.begin(), candidatos.end(), [&](size_t esquerdo, size_t direito) {
-        const size_t pontuacaoEsquerda = pontuar(esquerdo);
-        const size_t pontuacaoDireita = pontuar(direito);
-        if (pontuacaoEsquerda != pontuacaoDireita) {
-            return pontuacaoEsquerda > pontuacaoDireita;
+size_t sortearNaListaRestrita(const Grafo& grafo, vector<Candidato>& candidatos,
+    double alfa, mt19937_64& gerador) {
+    sort(candidatos.begin(), candidatos.end(), [&](Candidato esquerdo, Candidato direito) {
+        if (esquerdo.pontuacao != direito.pontuacao) {
+            return esquerdo.pontuacao > direito.pontuacao;
         }
-        return grafo.vertice(esquerdo).rotulo < grafo.vertice(direito).rotulo;
+        return grafo.vertice(esquerdo.vertice).rotulo < grafo.vertice(direito.vertice).rotulo;
     });
     const size_t tamanho = tamanhoDaListaRestrita(candidatos.size(), alfa);
     uniform_int_distribution<size_t> distribuicao(0, tamanho - 1);
-    return candidatos[distribuicao(gerador)];
+    return candidatos[distribuicao(gerador)].vertice;
 }
 
 size_t escolherVerticeInicialComAlfa(const Grafo& grafo, double alfa, mt19937_64& gerador) {
-    vector<size_t> candidatos(grafo.quantidadeDeVertices());
-    for (size_t indice = 0; indice < candidatos.size(); ++indice) {
-        candidatos[indice] = indice;
+    vector<Candidato> candidatos;
+    candidatos.reserve(grafo.quantidadeDeVertices());
+    for (size_t vertice = 0; vertice < grafo.quantidadeDeVertices(); ++vertice) {
+        candidatos.push_back({vertice, grafo.grauDoVertice(vertice)});
     }
-    return sortearNaListaRestrita(grafo, candidatos, alfa, gerador,
-        [&](size_t vertice) { return grafo.grauDoVertice(vertice); });
+    return sortearNaListaRestrita(grafo, candidatos, alfa, gerador);
 }
 
 size_t escolherProximaExpansaoComAlfa(const Grafo& grafo, const ArvoreParcial& arvore,
     double alfa, mt19937_64& gerador) {
-    vector<size_t> candidatos = arvore.candidatos();
-    if (candidatos.empty()) {
+    const vector<size_t> verticesCandidatos = arvore.candidatos();
+    if (verticesCandidatos.empty()) {
         throw invalid_argument("Grafo desconexo: nao ha candidato para expansao");
     }
-    return sortearNaListaRestrita(grafo, candidatos, alfa, gerador,
-        [&](size_t vertice) { return arvore.quantidadeDeVizinhosExternos(vertice); });
+    vector<Candidato> candidatos;
+    candidatos.reserve(verticesCandidatos.size());
+    for (size_t vertice : verticesCandidatos) {
+        candidatos.push_back({vertice, arvore.quantidadeDeVizinhosExternos(vertice)});
+    }
+    return sortearNaListaRestrita(grafo, candidatos, alfa, gerador);
 }
 }
 
