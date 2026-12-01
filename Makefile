@@ -32,8 +32,11 @@ CABECALHOS := $(CABECALHOS_GRAFO) $(CABECALHOS_VERIFICADOR) $(CABECALHOS_REGISTR
 SEMENTES_PILOTO ?= 1
 CSV_PILOTO ?= build/piloto.csv
 INSTANCIAS_PILOTO := $(sort $(wildcard experimentos/instancias/metis/*.graph))
+EXECUCOES_EXPERIMENTO ?= 10
+CSV_EXPERIMENTO ?= experimentos/resultados/execucoes_finais.csv
+CSV_CONSOLIDADO ?= experimentos/resultados/consolidado_final.csv
 
-.PHONY: all test clean piloto resumir-piloto
+.PHONY: all test clean piloto resumir-piloto experimento consolidar-experimento
 
 all: $(EXECUTAVEL)
 
@@ -73,6 +76,34 @@ resumir-piloto:
 	@test -f "$(CSV_PILOTO)" || { printf 'Arquivo CSV nao encontrado: %s\n' "$(CSV_PILOTO)" >&2; exit 1; }
 	@printf 'instancia,algoritmo,alfa,execucoes,melhor_folhas,media_folhas,tempo_medio_segundos\n'
 	@LC_ALL=C awk -F',' 'NR == 1 { next } { chave = $$2 "," $$5 "," $$6; execucoes[chave]++; somaFolhas[chave] += $$11; somaTempo[chave] += $$10; if (!(chave in melhor) || $$11 + 0 > melhor[chave] + 0) { melhor[chave] = $$11 } } END { for (chave in execucoes) { printf "%s,%d,%d,%.4f,%.6f\n", chave, execucoes[chave], melhor[chave], somaFolhas[chave] / execucoes[chave], somaTempo[chave] / execucoes[chave] } }' "$(CSV_PILOTO)" | sort
+
+experimento: all
+	@test -n "$(INSTANCIAS_PILOTO)" || { printf 'Nenhuma instancia METIS encontrada em experimentos/instancias/metis\n' >&2; exit 1; }
+	@case "$(EXECUCOES_EXPERIMENTO)" in ''|*[!0-9]*) printf 'EXECUCOES_EXPERIMENTO deve ser um inteiro positivo\n' >&2; exit 1;; esac
+	@test "$(EXECUCOES_EXPERIMENTO)" -gt 0 || { printf 'EXECUCOES_EXPERIMENTO deve ser um inteiro positivo\n' >&2; exit 1; }
+	@test ! -e "$(CSV_EXPERIMENTO)" || { printf 'Arquivo CSV ja existe: %s (remova ou informe outro CSV_EXPERIMENTO)\n' "$(CSV_EXPERIMENTO)" >&2; exit 1; }
+	@mkdir -p "$(dir $(CSV_EXPERIMENTO))"
+	@set -eu; \
+	for instancia in $(INSTANCIAS_PILOTO); do \
+		execucao=1; \
+		while [ "$$execucao" -le "$(EXECUCOES_EXPERIMENTO)" ]; do \
+			./$(EXECUTAVEL) --csv "$(CSV_EXPERIMENTO)" --guloso "$$instancia" >/dev/null; \
+			for alfa in 0.05 0.15 0.30; do \
+				./$(EXECUTAVEL) --csv "$(CSV_EXPERIMENTO)" --randomizado "$$alfa" 30 "$$execucao" "$$instancia" >/dev/null; \
+			done; \
+			./$(EXECUTAVEL) --csv "$(CSV_EXPERIMENTO)" --reativo 0.05,0.10,0.15,0.30,0.50 300 30 "$$execucao" "$$instancia" >/dev/null; \
+			execucao=$$((execucao + 1)); \
+		done; \
+	done
+
+consolidar-experimento:
+	@test -f "$(CSV_EXPERIMENTO)" || { printf 'Arquivo CSV nao encontrado: %s\n' "$(CSV_EXPERIMENTO)" >&2; exit 1; }
+	@mkdir -p "$(dir $(CSV_CONSOLIDADO))"
+	@{ \
+		printf 'instancia,vertices,arestas,algoritmo,alfa,execucoes,melhor_folhas,media_folhas,tempo_medio_segundos\n'; \
+		LC_ALL=C awk -F',' 'NR == 1 { next } { chave = $$2 "," $$3 "," $$4 "," $$5 "," $$6; execucoes[chave]++; somaFolhas[chave] += $$11; somaTempo[chave] += $$10; if (!(chave in melhor) || $$11 + 0 > melhor[chave] + 0) { melhor[chave] = $$11 } } END { for (chave in execucoes) { printf "%s,%d,%d,%.4f,%.6f\n", chave, execucoes[chave], melhor[chave], somaFolhas[chave] / execucoes[chave], somaTempo[chave] / execucoes[chave] } }' "$(CSV_EXPERIMENTO)" | sort; \
+	} > "$(CSV_CONSOLIDADO)"
+	@printf 'Consolidado salvo em %s\n' "$(CSV_CONSOLIDADO)"
 
 $(TESTE_GRAFO): tests/teste_grafo.cpp $(FONTES_GRAFO) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build

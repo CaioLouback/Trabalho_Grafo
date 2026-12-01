@@ -42,6 +42,12 @@ Resumir o CSV do piloto:
 
 O piloto usa os parâmetros definidos na 5B: três alfas no randomizado (0.05, 0.15 e 0.30, com 30 iterações) e cinco alfas no reativo (0.05, 0.10, 0.15, 0.30 e 0.50, com 300 iterações e bloco 30). O CSV é acumulado; use um caminho novo em CSV_PILOTO para começar uma coleta separada.
 
+Executar o protocolo experimental final (10 execuções por instância e algoritmo, salvando em experimentos/resultados/execucoes_finais.csv):
+  make experimento
+
+Consolidar o CSV final em experimentos/resultados/consolidado_final.csv:
+  make consolidar-experimento
+
 Nos modos --randomizado e --reativo, a primeira linha da saída imprime a semente utilizada (Semente: <valor>), seguida do total de folhas, das arestas da árvore e do mapa de vértices.
 Todas as soluções geradas passam pelo verificador estrutural independente antes da impressão e do registro em CSV.
 Para caminhos com espaços, use aspas. Para nomes que começam com --, use ./ antes do nome.
