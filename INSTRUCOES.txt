@@ -27,8 +27,13 @@ Construir e imprimir uma árvore com o guloso randomizado reativo (alfas separad
 Construir e imprimir uma árvore com o guloso randomizado reativo usando uma semente específica:
   ./build/maximo_folhas --reativo 0.1,0.3,0.5 300 30 42 tests/instancias/desempate.graph
 
+Registrar a execução de qualquer heurística em um arquivo CSV (cria o cabeçalho se o arquivo ainda não existir e acrescenta uma linha ao final):
+  ./build/maximo_folhas --csv build/resultados.csv --guloso tests/instancias/desempate.graph
+  ./build/maximo_folhas --csv build/resultados.csv --randomizado 0.3 30 42 tests/instancias/desempate.graph
+  ./build/maximo_folhas --csv build/resultados.csv --reativo 0.1,0.3,0.5 300 30 42 tests/instancias/desempate.graph
+
 Nos modos --randomizado e --reativo, a primeira linha da saída imprime a semente utilizada (Semente: <valor>), seguida do total de folhas, das arestas da árvore e do mapa de vértices.
-Todas as soluções geradas passam pelo verificador estrutural independente antes da impressão.
+Todas as soluções geradas passam pelo verificador estrutural independente antes da impressão e do registro em CSV.
 Para caminhos com espaços, use aspas. Para nomes que começam com --, use ./ antes do nome.
 Erros de uso ou de leitura são exibidos na saída de erro e retornam código 1.
 

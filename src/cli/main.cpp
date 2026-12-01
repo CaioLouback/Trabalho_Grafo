@@ -2,6 +2,7 @@
 #include "algoritmos/guloso_randomizado.hpp"
 #include "algoritmos/guloso_reativo.hpp"
 #include "contagem/contagem.hpp"
+#include "contagem/registro_csv.hpp"
 #include "contagem/verificador.hpp"
 #include "grafo/leitor_metis.hpp"
 
@@ -12,6 +13,7 @@
 #include <cstdint>
 #include <cstring>
 #include <exception>
+#include <iomanip>
 #include <iostream>
 #include <locale>
 #include <sstream>
@@ -104,6 +106,24 @@ vector<double> lerListaDeAlfas(const char* texto) {
     return alfas;
 }
 
+string formatarAlfaParaCsv(double alfa) {
+    ostringstream fluxo;
+    fluxo.imbue(locale::classic());
+    fluxo << defaultfloat << setprecision(6) << alfa;
+    return fluxo.str();
+}
+
+string formatarListaDeAlfasParaCsv(const vector<double>& alfas) {
+    ostringstream fluxo;
+    for (size_t indice = 0; indice < alfas.size(); ++indice) {
+        if (indice > 0) {
+            fluxo << ';';
+        }
+        fluxo << formatarAlfaParaCsv(alfas[indice]);
+    }
+    return fluxo.str();
+}
+
 uint64_t gerarSementePorDataHora() {
     const auto agora = chrono::system_clock::now().time_since_epoch();
     const auto microssegundos = chrono::duration_cast<chrono::microseconds>(agora).count();
@@ -112,14 +132,15 @@ uint64_t gerarSementePorDataHora() {
 
 void imprimirUso(const char* programa) {
     cerr << "Uso: " << programa << " [--guloso] arquivo.graph\n"
-         << "     " << programa << " --randomizado <alfa> <iteracoes> [semente] arquivo.graph\n"
-         << "     " << programa << " --reativo <alfas> <iteracoes> <bloco> [semente] arquivo.graph\n";
+         << "     " << programa << " [--csv arquivo.csv] --guloso arquivo.graph\n"
+         << "     " << programa << " [--csv arquivo.csv] --randomizado <alfa> <iteracoes> [semente] arquivo.graph\n"
+         << "     " << programa << " [--csv arquivo.csv] --reativo <alfas> <iteracoes> <bloco> [semente] arquivo.graph\n";
 }
 
-void validarEImprimirSolucao(const Grafo& grafo, const vector<Aresta>& arestas) {
+size_t validarSolucaoConstruida(const Grafo& grafo, const vector<Aresta>& arestas) {
     const size_t folhas = contarFolhas(grafo.quantidadeDeVertices(), arestas);
     verificarSolucao(grafo, arestas, folhas);
-    cout << formatarSolucao(grafo, arestas);
+    return folhas;
 }
 }
 
@@ -129,17 +150,31 @@ int main(int quantidadeDeArgumentos, char* argumentos[]) {
         return 0;
     }
 
-    const char* primeiroArgumento = argumentos[1];
-    const bool modoLeitura = quantidadeDeArgumentos == 2 && !ehOpcao(primeiroArgumento);
-    const bool modoGuloso = quantidadeDeArgumentos == 3
+    string caminhoCsv;
+    int deslocamento = 0;
+    if (quantidadeDeArgumentos >= 2 && strcmp(argumentos[1], "--csv") == 0) {
+        if (quantidadeDeArgumentos < 5 || ehOpcao(argumentos[2]) || argumentos[2][0] == '\0') {
+            imprimirUso(argumentos[0]);
+            return 1;
+        }
+        caminhoCsv = argumentos[2];
+        deslocamento = 2;
+    }
+
+    const int quantidadeRestante = quantidadeDeArgumentos - deslocamento;
+    char** argumentosRestantes = argumentos + deslocamento;
+    const char* primeiroArgumento = argumentosRestantes[1];
+
+    const bool modoLeitura = caminhoCsv.empty() && quantidadeRestante == 2 && !ehOpcao(primeiroArgumento);
+    const bool modoGuloso = quantidadeRestante == 3
         && strcmp(primeiroArgumento, "--guloso") == 0
-        && !ehOpcao(argumentos[2]);
-    const bool modoRandomizado = (quantidadeDeArgumentos == 5 || quantidadeDeArgumentos == 6)
+        && !ehOpcao(argumentosRestantes[2]);
+    const bool modoRandomizado = (quantidadeRestante == 5 || quantidadeRestante == 6)
         && strcmp(primeiroArgumento, "--randomizado") == 0
-        && !ehOpcao(argumentos[quantidadeDeArgumentos - 1]);
-    const bool modoReativo = (quantidadeDeArgumentos == 6 || quantidadeDeArgumentos == 7)
+        && !ehOpcao(argumentosRestantes[quantidadeRestante - 1]);
+    const bool modoReativo = (quantidadeRestante == 6 || quantidadeRestante == 7)
         && strcmp(primeiroArgumento, "--reativo") == 0
-        && !ehOpcao(argumentos[quantidadeDeArgumentos - 1]);
+        && !ehOpcao(argumentosRestantes[quantidadeRestante - 1]);
 
     if (!modoLeitura && !modoGuloso && !modoRandomizado && !modoReativo) {
         imprimirUso(argumentos[0]);
@@ -148,46 +183,117 @@ int main(int quantidadeDeArgumentos, char* argumentos[]) {
 
     try {
         if (modoLeitura) {
-            const Grafo grafo = lerGrafoMetis(argumentos[1]);
+            const Grafo grafo = lerGrafoMetis(argumentosRestantes[1]);
             cout << "Vertices: " << grafo.quantidadeDeVertices() << '\n';
             cout << "Arestas: " << grafo.quantidadeDeArestas() << '\n';
             return 0;
         }
 
         if (modoGuloso) {
-            const Grafo grafo = lerGrafoMetis(argumentos[2]);
+            const string caminhoInstancia = argumentosRestantes[2];
+            const Grafo grafo = lerGrafoMetis(caminhoInstancia);
+            const auto inicio = chrono::steady_clock::now();
             const vector<Aresta> arestas = construirArvoreGulosa(grafo);
-            validarEImprimirSolucao(grafo, arestas);
+            const auto fim = chrono::steady_clock::now();
+            const double tempoSegundos = chrono::duration<double>(fim - inicio).count();
+            const size_t folhas = validarSolucaoConstruida(grafo, arestas);
+
+            if (!caminhoCsv.empty()) {
+                RegistroExecucaoCsv registro;
+                registro.dataHora = obterDataHoraIsoAtual();
+                registro.instancia = caminhoInstancia;
+                registro.vertices = grafo.quantidadeDeVertices();
+                registro.arestas = grafo.quantidadeDeArestas();
+                registro.algoritmo = "guloso";
+                registro.tempoSegundos = tempoSegundos;
+                registro.melhorFolhas = folhas;
+                registrarExecucaoCsv(caminhoCsv, registro);
+            }
+
+            cout << formatarSolucao(grafo, arestas);
             return 0;
         }
 
         if (modoRandomizado) {
-            const double alfa = lerAlfa(argumentos[2]);
+            const double alfa = lerAlfa(argumentosRestantes[2]);
             const size_t iteracoes = lerInteiroPositivo(
-                argumentos[3], "A quantidade de iteracoes deve ser pelo menos 1");
-            const uint64_t semente = quantidadeDeArgumentos == 6
-                ? lerSemente(argumentos[4])
+                argumentosRestantes[3], "A quantidade de iteracoes deve ser pelo menos 1");
+            const uint64_t semente = quantidadeRestante == 6
+                ? lerSemente(argumentosRestantes[4])
                 : gerarSementePorDataHora();
-            const Grafo grafo = lerGrafoMetis(argumentos[quantidadeDeArgumentos - 1]);
-            const vector<Aresta> arestas = construirArvoreGulosaRandomizada(grafo, alfa, iteracoes, semente);
+            const string caminhoInstancia = argumentosRestantes[quantidadeRestante - 1];
+            const Grafo grafo = lerGrafoMetis(caminhoInstancia);
+
+            const auto inicio = chrono::steady_clock::now();
+            const ResultadoRandomizado resultado = executarGulosoRandomizado(grafo, alfa, iteracoes, semente);
+            const auto fim = chrono::steady_clock::now();
+            const double tempoSegundos = chrono::duration<double>(fim - inicio).count();
+            const size_t folhas = validarSolucaoConstruida(grafo, resultado.arestas);
+
+            if (!caminhoCsv.empty()) {
+                RegistroExecucaoCsv registro;
+                registro.dataHora = obterDataHoraIsoAtual();
+                registro.instancia = caminhoInstancia;
+                registro.vertices = grafo.quantidadeDeVertices();
+                registro.arestas = grafo.quantidadeDeArestas();
+                registro.algoritmo = "randomizado";
+                registro.alfa = formatarAlfaParaCsv(alfa);
+                registro.iteracoes = iteracoes;
+                registro.semente = semente;
+                registro.temSemente = true;
+                registro.tempoSegundos = tempoSegundos;
+                registro.melhorFolhas = folhas;
+                registro.mediaDasFolhas = resultado.mediaDasFolhas;
+                registro.temMediaDasFolhas = true;
+                registrarExecucaoCsv(caminhoCsv, registro);
+            }
+
             cout << "Semente: " << semente << '\n';
-            validarEImprimirSolucao(grafo, arestas);
+            cout << formatarSolucao(grafo, resultado.arestas);
             return 0;
         }
 
-        const vector<double> alfas = lerListaDeAlfas(argumentos[2]);
+        const vector<double> alfas = lerListaDeAlfas(argumentosRestantes[2]);
         const size_t iteracoes = lerInteiroPositivo(
-            argumentos[3], "A quantidade de iteracoes deve ser pelo menos 1");
+            argumentosRestantes[3], "A quantidade de iteracoes deve ser pelo menos 1");
         const size_t tamanhoDoBloco = lerInteiroPositivo(
-            argumentos[4], "O tamanho do bloco deve ser pelo menos 1");
-        const uint64_t semente = quantidadeDeArgumentos == 7
-            ? lerSemente(argumentos[5])
+            argumentosRestantes[4], "O tamanho do bloco deve ser pelo menos 1");
+        const uint64_t semente = quantidadeRestante == 7
+            ? lerSemente(argumentosRestantes[5])
             : gerarSementePorDataHora();
-        const Grafo grafo = lerGrafoMetis(argumentos[quantidadeDeArgumentos - 1]);
-        const vector<Aresta> arestas = construirArvoreGulosaReativa(
+        const string caminhoInstancia = argumentosRestantes[quantidadeRestante - 1];
+        const Grafo grafo = lerGrafoMetis(caminhoInstancia);
+
+        const auto inicio = chrono::steady_clock::now();
+        const ResultadoReativo resultado = executarGulosoReativo(
             grafo, alfas, iteracoes, tamanhoDoBloco, semente);
+        const auto fim = chrono::steady_clock::now();
+        const double tempoSegundos = chrono::duration<double>(fim - inicio).count();
+        const size_t folhas = validarSolucaoConstruida(grafo, resultado.arestas);
+
+        if (!caminhoCsv.empty()) {
+            RegistroExecucaoCsv registro;
+            registro.dataHora = obterDataHoraIsoAtual();
+            registro.instancia = caminhoInstancia;
+            registro.vertices = grafo.quantidadeDeVertices();
+            registro.arestas = grafo.quantidadeDeArestas();
+            registro.algoritmo = "reativo";
+            registro.alfa = formatarListaDeAlfasParaCsv(alfas);
+            registro.iteracoes = iteracoes;
+            registro.tamanhoDoBloco = tamanhoDoBloco;
+            registro.semente = semente;
+            registro.temSemente = true;
+            registro.tempoSegundos = tempoSegundos;
+            registro.melhorFolhas = folhas;
+            registro.melhorAlfa = resultado.melhorAlfa;
+            registro.temMelhorAlfa = true;
+            registro.mediaDasFolhas = resultado.mediaDasFolhas;
+            registro.temMediaDasFolhas = true;
+            registrarExecucaoCsv(caminhoCsv, registro);
+        }
+
         cout << "Semente: " << semente << '\n';
-        validarEImprimirSolucao(grafo, arestas);
+        cout << formatarSolucao(grafo, resultado.arestas);
     } catch (const exception& erro) {
         cerr << erro.what() << '\n';
         return 1;

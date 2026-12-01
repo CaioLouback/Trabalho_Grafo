@@ -80,7 +80,7 @@ vector<Aresta> construirArvoreComAlfa(const Grafo& grafo, double alfa, mt19937_6
     return arvore.arestas();
 }
 
-vector<Aresta> construirArvoreGulosaRandomizada(
+ResultadoRandomizado executarGulosoRandomizado(
     const Grafo& grafo, double alfa, size_t iteracoes, uint64_t semente) {
     if (grafo.quantidadeDeVertices() == 0) {
         throw invalid_argument("O grafo deve ter pelo menos um vertice");
@@ -93,14 +93,22 @@ vector<Aresta> construirArvoreGulosaRandomizada(
     mt19937_64 gerador(semente);
     vector<Aresta> melhorArvore;
     size_t melhoresFolhas = 0;
+    double somaDasFolhas = 0.0;
 
     for (size_t iteracao = 0; iteracao < iteracoes; ++iteracao) {
         vector<Aresta> arvoreAtual = construirArvoreComAlfa(grafo, alfa, gerador);
         const size_t folhasAtuais = contarFolhas(grafo.quantidadeDeVertices(), arvoreAtual);
+        somaDasFolhas += static_cast<double>(folhasAtuais);
         if (iteracao == 0 || folhasAtuais > melhoresFolhas) {
             melhoresFolhas = folhasAtuais;
             melhorArvore = move(arvoreAtual);
         }
     }
-    return melhorArvore;
+    const double mediaDasFolhas = somaDasFolhas / static_cast<double>(iteracoes);
+    return {move(melhorArvore), mediaDasFolhas};
+}
+
+vector<Aresta> construirArvoreGulosaRandomizada(
+    const Grafo& grafo, double alfa, size_t iteracoes, uint64_t semente) {
+    return executarGulosoRandomizado(grafo, alfa, iteracoes, semente).arestas;
 }

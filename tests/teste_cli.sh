@@ -160,6 +160,23 @@ fi
 conferir_reproducao_por_semente_automatica --randomizado "$instancias/desempate.graph" 0.3 30
 conferir_reproducao_por_semente_automatica --reativo "$instancias/desempate.graph" 0.1,0.3,0.5 60 30
 
+csv_temp=build/teste_cli_temp.csv
+rm -f -- "$csv_temp"
+"$executavel" --csv "$csv_temp" --guloso "$instancias/desempate.graph" >/dev/null
+"$executavel" --csv "$csv_temp" --randomizado 0.3 30 42 "$instancias/desempate.graph" >/dev/null
+"$executavel" --csv "$csv_temp" --reativo 0.1,0.3,0.5 300 30 42 "$instancias/desempate.graph" >/dev/null
+total_linhas_csv=$(wc -l < "$csv_temp" | tr -d ' ')
+cabecalho_obtido=$(sed -n '1p' "$csv_temp")
+rm -f -- "$csv_temp"
+if [ "$total_linhas_csv" != "4" ] || [ "$cabecalho_obtido" != "data_hora,instancia,vertices,arestas,algoritmo,alfa,iteracoes,bloco,semente,tempo_segundos,melhor_folhas,melhor_alfa,media_folhas" ]; then
+    printf 'Arquivo CSV da CLI inesperado (linhas=%s)\n%s\n' "$total_linhas_csv" "$cabecalho_obtido" >&2
+    exit 1
+fi
+
+conferir_erro '[--guloso] arquivo.graph' --csv
+conferir_erro '[--guloso] arquivo.graph' --csv "$csv_temp" "$instancias/desempate.graph"
+conferir_erro '[--guloso] arquivo.graph' --csv --guloso "$instancias/desempate.graph"
+
 conferir_erro '[--guloso] arquivo.graph' --guloso
 conferir_erro '[--guloso] arquivo.graph' --desconhecido
 conferir_erro '[--guloso] arquivo.graph' --guloso --desconhecido
