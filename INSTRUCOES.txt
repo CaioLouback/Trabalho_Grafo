@@ -32,6 +32,16 @@ Registrar a execução de qualquer heurística em um arquivo CSV (cria o cabeça
   ./build/maximo_folhas --csv build/resultados.csv --randomizado 0.3 30 42 tests/instancias/desempate.graph
   ./build/maximo_folhas --csv build/resultados.csv --reativo 0.1,0.3,0.5 300 30 42 tests/instancias/desempate.graph
 
+Executar o piloto nas instâncias de experimentos/instancias/metis (padrão: 1 semente e CSV em build/piloto.csv):
+  make piloto
+  make piloto SEMENTES_PILOTO=3 CSV_PILOTO=build/piloto-3-sementes.csv
+
+Resumir o CSV do piloto:
+  make resumir-piloto
+  make resumir-piloto CSV_PILOTO=build/piloto-3-sementes.csv
+
+O piloto usa os parâmetros definidos na 5B: três alfas no randomizado (0.05, 0.15 e 0.30, com 30 iterações) e cinco alfas no reativo (0.05, 0.10, 0.15, 0.30 e 0.50, com 300 iterações e bloco 30). O CSV é acumulado; use um caminho novo em CSV_PILOTO para começar uma coleta separada.
+
 Nos modos --randomizado e --reativo, a primeira linha da saída imprime a semente utilizada (Semente: <valor>), seguida do total de folhas, das arestas da árvore e do mapa de vértices.
 Todas as soluções geradas passam pelo verificador estrutural independente antes da impressão e do registro em CSV.
 Para caminhos com espaços, use aspas. Para nomes que começam com --, use ./ antes do nome.

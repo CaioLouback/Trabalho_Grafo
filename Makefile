@@ -14,6 +14,7 @@ TESTE_VERIFICADOR := build/teste_verificador
 FONTES_REGISTRO_CSV := src/contagem/registro_csv.cpp
 CABECALHOS_REGISTRO_CSV := src/contagem/registro_csv.hpp
 TESTE_REGISTRO_CSV := build/teste_registro_csv
+TESTE_CLI := build/teste_cli
 FONTES_ARVORE_PARCIAL := src/algoritmos/arvore_parcial.cpp
 CABECALHOS_ARVORE_PARCIAL := src/algoritmos/arvore_parcial.hpp
 TESTE_ARVORE_PARCIAL := build/teste_arvore_parcial
@@ -28,8 +29,11 @@ CABECALHOS_GULOSO_REATIVO := src/algoritmos/guloso_reativo.hpp $(CABECALHOS_GULO
 TESTE_GULOSO_REATIVO := build/teste_guloso_reativo
 FONTES := src/cli/main.cpp $(FONTES_GRAFO) $(FONTES_VERIFICADOR) $(FONTES_REGISTRO_CSV) src/algoritmos/guloso.cpp $(FONTES_GULOSO_REATIVO)
 CABECALHOS := $(CABECALHOS_GRAFO) $(CABECALHOS_VERIFICADOR) $(CABECALHOS_REGISTRO_CSV) $(CABECALHOS_GULOSO) $(CABECALHOS_GULOSO_REATIVO)
+SEMENTES_PILOTO ?= 1
+CSV_PILOTO ?= build/piloto.csv
+INSTANCIAS_PILOTO := $(sort $(wildcard experimentos/instancias/metis/*.graph))
 
-.PHONY: all test clean
+.PHONY: all test clean piloto resumir-piloto
 
 all: $(EXECUTAVEL)
 
@@ -37,7 +41,7 @@ $(EXECUTAVEL): $(FONTES) $(CABECALHOS) Makefile
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) $(FONTES) $(LDLIBS) -o $@
 
-test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO) $(TESTE_GULOSO_RANDOMIZADO) $(TESTE_GULOSO_REATIVO) $(TESTE_VERIFICADOR) $(TESTE_REGISTRO_CSV) $(EXECUTAVEL)
+test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO) $(TESTE_GULOSO_RANDOMIZADO) $(TESTE_GULOSO_REATIVO) $(TESTE_VERIFICADOR) $(TESTE_REGISTRO_CSV) $(TESTE_CLI) $(EXECUTAVEL)
 	./$(TESTE_GRAFO)
 	./$(TESTE_CONTAGEM)
 	./$(TESTE_ARVORE_PARCIAL)
@@ -46,7 +50,29 @@ test: $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO) $
 	./$(TESTE_GULOSO_REATIVO)
 	./$(TESTE_VERIFICADOR)
 	./$(TESTE_REGISTRO_CSV)
-	sh tests/teste_cli.sh ./$(EXECUTAVEL)
+	./$(TESTE_CLI) ./$(EXECUTAVEL)
+
+piloto: all
+	@test -n "$(INSTANCIAS_PILOTO)" || { printf 'Nenhuma instancia METIS encontrada em experimentos/instancias/metis\n' >&2; exit 1; }
+	@case "$(SEMENTES_PILOTO)" in ''|*[!0-9]*) printf 'SEMENTES_PILOTO deve ser um inteiro positivo\n' >&2; exit 1;; esac
+	@test "$(SEMENTES_PILOTO)" -gt 0 || { printf 'SEMENTES_PILOTO deve ser um inteiro positivo\n' >&2; exit 1; }
+	@set -eu; \
+	for instancia in $(INSTANCIAS_PILOTO); do \
+		./$(EXECUTAVEL) --csv "$(CSV_PILOTO)" --guloso "$$instancia" >/dev/null; \
+		semente=1; \
+		while [ "$$semente" -le "$(SEMENTES_PILOTO)" ]; do \
+			for alfa in 0.05 0.15 0.30; do \
+				./$(EXECUTAVEL) --csv "$(CSV_PILOTO)" --randomizado "$$alfa" 30 "$$semente" "$$instancia" >/dev/null; \
+			done; \
+			./$(EXECUTAVEL) --csv "$(CSV_PILOTO)" --reativo 0.05,0.10,0.15,0.30,0.50 300 30 "$$semente" "$$instancia" >/dev/null; \
+			semente=$$((semente + 1)); \
+		done; \
+	done
+
+resumir-piloto:
+	@test -f "$(CSV_PILOTO)" || { printf 'Arquivo CSV nao encontrado: %s\n' "$(CSV_PILOTO)" >&2; exit 1; }
+	@printf 'instancia,algoritmo,alfa,execucoes,melhor_folhas,media_folhas,tempo_medio_segundos\n'
+	@LC_ALL=C awk -F',' 'NR == 1 { next } { chave = $$2 "," $$5 "," $$6; execucoes[chave]++; somaFolhas[chave] += $$11; somaTempo[chave] += $$10; if (!(chave in melhor) || $$11 + 0 > melhor[chave] + 0) { melhor[chave] = $$11 } } END { for (chave in execucoes) { printf "%s,%d,%d,%.4f,%.6f\n", chave, execucoes[chave], melhor[chave], somaFolhas[chave] / execucoes[chave], somaTempo[chave] / execucoes[chave] } }' "$(CSV_PILOTO)" | sort
 
 $(TESTE_GRAFO): tests/teste_grafo.cpp $(FONTES_GRAFO) $(CABECALHOS_GRAFO) Makefile
 	mkdir -p build
@@ -80,5 +106,9 @@ $(TESTE_REGISTRO_CSV): tests/teste_registro_csv.cpp $(FONTES_REGISTRO_CSV) $(CAB
 	mkdir -p build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_registro_csv.cpp $(FONTES_REGISTRO_CSV) $(LDLIBS) -o $@
 
+$(TESTE_CLI): tests/teste_cli.cpp Makefile
+	mkdir -p build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -std=c++17 -Isrc $(LDFLAGS) tests/teste_cli.cpp $(LDLIBS) -o $@
+
 clean:
-	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO) $(TESTE_GULOSO_RANDOMIZADO) $(TESTE_GULOSO_REATIVO) $(TESTE_VERIFICADOR) $(TESTE_REGISTRO_CSV)
+	rm -f -- $(EXECUTAVEL) $(TESTE_GRAFO) $(TESTE_CONTAGEM) $(TESTE_ARVORE_PARCIAL) $(TESTE_GULOSO) $(TESTE_GULOSO_RANDOMIZADO) $(TESTE_GULOSO_REATIVO) $(TESTE_VERIFICADOR) $(TESTE_REGISTRO_CSV) $(TESTE_CLI)
